@@ -1,7 +1,10 @@
 /* TrollingPro 2 – service worker.
    Tallentaa sovelluksen laitteelle, jotta se toimii järvellä ilman verkkoa.
    Kun päivität index.html:ää, nosta CACHE-numeroa yhdellä. */
-const CACHE = 'trollingpro-v1';
+/* v2 (23.12.2026): poistetaan vain omat trollingpro-alkuiset välimuistit. Välimuisti on yhteinen kaikille
+   lohirosvo.github.io-sovelluksille: v1 poisti myös muiden offline-tiedostot (esim. Pilkkitutkaan ladatun kartan). */
+const ETULIITE = 'trollingpro-';
+const CACHE = 'trollingpro-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './kuvake-192.png', './kuvake-512.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +13,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith(ETULIITE) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
